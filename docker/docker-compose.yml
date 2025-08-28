@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: my_gpt_postgres
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "${DB_PORT}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - gpt_network
+    restart: unless-stopped
+
+  gpt4free:
+    image: hlohaus789/g4f:latest
+    container_name: cool_chaplygin
+    ports:
+      - "7900:7900"
+      - "8080:1337"
+    environment:
+      DB_HOST: postgres
+      DB_PORT: ${DB_PORT}
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      FLASK_APP: ${FLASK_APP}
+      FLASK_ENV: ${FLASK_ENV}
+      PORT: ${PORT}
+    networks:
+      - gpt_network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  gpt_network:
+    driver: bridge
