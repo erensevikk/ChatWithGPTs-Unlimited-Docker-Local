@@ -31,120 +31,67 @@ ChatWithGPTs, GPT4Free servisini kullanarak tamamen ücretsiz bir ChatGPT klonu 
 ### 📋 Gereksinimler
 
 - 🐳 Docker ve Docker Compose
-- 📦 Node.js (frontend geliştirme için)
-- 🐍 Python 3.8+
 
-### 🐳 Docker Kurulumu
-
-Docker kurulu değilse [Docker resmi sitesinden](https://docs.docker.com/get-docker/) 📥 indirip kurun.
-
-## 🚀 Hızlı Başlangıç
+## 🚀 Kurulum
 
 ### 1️⃣ Repository'yi klonlayın
 
 ```bash
-git clone https://github.com/kullaniciadi/ChatWithGPTs.git
+git clone https://github.com/erensevikk/ChatWithGPTs.git
 cd ChatWithGPTs
 ```
 
 ### 2️⃣ Ortam değişkenlerini ayarlayın
 
-`.env.example` dosyasını kopyalayıp `.env` olarak yeniden adlandırın (bu dosya veritabanı şifresi gibi hassas bilgileri içerir):
+`.env.example` dosyasını kopyalayıp `.env` olarak yeniden adlandırın:
 
 ```bash
 cp .env.example .env
 ```
 
-**🪟 Windows kullanıcıları için**: Eğer yukarıdaki komut çalışmazsa, dosya gezgininden `.env.example` dosyasını kopyalayıp `.env` olarak yeniden adlandırın.
+**🪟 Windows kullanıcıları için**: Dosya gezgininden `.env.example` dosyasını kopyalayıp `.env` olarak yeniden adlandırın.
 
-Ardından `.env` dosyasını bir metin editörü (Notepad, VS Code vb.) ile açıp içindeki değerleri ihtiyaçlarınıza göre düzenleyin.
+`.env` dosyasını düzenleyin:
+```env
+DB_NAME=chatwithgpts
+DB_USER=postgres  
+DB_PASSWORD=your_password_here
+```
 
-**⚠️ ÖNEMLİ**: `.env` dosyasındaki veritabanı bilgileri (DB_NAME, DB_USER, DB_PASSWORD) Docker Compose'daki PostgreSQL ayarları ile tamamen aynı olmalıdır. Aksi takdirde backend veritabanına bağlanamaz.
-
-### 3️⃣ Docker servislerini başlatın
-
-Proje klasöründe bulunan `docker-compose.yml` dosyası PostgreSQL ve GPT4Free servislerini otomatik olarak kurar ve çalıştırır.
-
-**🎯 İlk çalıştırmada** gerekli Docker image'ları internet üzerinden indirilecek (yaklaşık 1-2 GB), bu yüzden internet bağlantınızın hızına bağlı olarak birkaç dakika sürebilir:
+### 3️⃣ Docker ile tek komutla çalıştırın
 
 ```bash
 docker-compose up -d
 ```
 
-Bu komut gerekli Docker image'larını otomatik olarak indirir ve şunları başlatır:
-- 🗄️ PostgreSQL veritabanı (port 5432)
-- 🤖 GPT4Free API servisi (port 8080)
+Bu komut şunları yapar:
+- 🔄 Gerekli Docker image'larını indirir (ilk seferde 1-2 dakika sürebilir)
+- 🗄️ PostgreSQL veritabanını başlatır
+- 📊 Veritabanı tablolarını otomatik oluşturur
+- 🤖 GPT4Free API servisini başlatır
+- 🐍 Flask backend'i başlatır
+- ⚛️ React frontend'i başlatır
+- 🌐 Supervisor ile tüm servisleri yönetir
 
-**📊 Veritabanı tabloları**: PostgreSQL başladığında `init.sql` dosyasındaki tablolar (chat, message vb.) otomatik olarak oluşturulacaktır.
-
-**🔌 PostgreSQL Bağlantı Ayarları**: Docker Compose, `.env` dosyasındaki veritabanı bilgilerini (DB_NAME, DB_USER, DB_PASSWORD) kullanarak PostgreSQL'i yapılandıracaktır. Bu bilgilerin backend ile uyumlu olması için `.env` dosyasında doğru ayarlandığından emin olun.
-
-**✨ Not**: Sonraki çalıştırmalarda image'lar zaten mevcut olduğu için hızlı başlayacaktır.
-
-### 4️⃣ Backend'i çalıştırın
-
-🐍 Python backend'i çalıştırmak için önce sanal bir Python ortamı oluşturun (bu, sistem Python'unuzla karışmaması için önemlidir):
-
-```bash
-# Python sanal ortamı oluşturun (sadece ilk seferde yapılır)
-python -m venv venv
-
-# Sanal ortamı aktifleştirin
-source venv/bin/activate  # 🐧 Linux/Mac kullanıcıları için
-# venv\Scripts\activate   # 🪟 Windows kullanıcıları için
-```
-
-**✅ Sanal ortam aktif olduğunda** terminal/komut satırının başında `(venv)` yazısı görünecektir.
-
-Şimdi gerekli Python paketlerini yükleyin:
-
-```bash
-# requirements.txt dosyasından tüm gerekli paketleri otomatik yükler
-pip install -r requirements.txt
-```
-
-Bu komut çalışması biraz sürebilir, tüm Python kütüphanelerini indirecek. ⏳
-
-Son olarak backend'i başlatın:
-
-```bash
-# Flask backend sunucusunu başlatır (genellikle port 5000'de çalışır)
-python backendapi.py
-```
-
-**🚨 Bu terminal penceresi açık kalmalı!** Backend çalışırken bu pencereyi kapatmayın.
-
-### 5️⃣ Frontend'i çalıştırın
-
-**🆕 Yeni bir terminal/komut satırı penceresi açın** (backend çalışırken diğer pencere açık kalmalı).
-
-⚛️ React frontend'i için gerekli Node.js paketlerini yükleyin:
-
-```bash
-# package.json dosyasından tüm gerekli Node.js paketlerini yükler
-npm install
-```
-
-Bu komut `node_modules` klasörü oluşturacak ve gerekli tüm paketleri indirecek (biraz sürebilir). 📦
-
-Frontend'i başlatın:
-
-```bash
-# React development server'ını başlatır (genellikle port 3000'de)
-npm run dev
-```
-
-Bu komut çalıştıktan sonra otomatik olarak tarayıcınızda http://localhost:3000 açılacaktır. 🌐
-
-**🚨 Bu terminal penceresi de açık kalmalı!** Frontend çalışırken bu pencereyi kapatmayın.
+**✅ Hepsi bu kadar!** Tek komutla tüm uygulama hazır.
 
 ## 🌐 Erişim Noktaları
 
-- **💻 Frontend**: http://localhost:3000
-- **🔧 Backend API**: http://localhost:5000
+Kurulum tamamlandıktan sonra:
+
+- **💻 Frontend (Ana Uygulama)**: http://localhost:5173
+- **🐍 Backend API**: http://localhost:5000
 - **🤖 GPT4Free API**: http://localhost:8080
+- **🗄️ PostgreSQL**: localhost:5432
 
 ## 🔧 Teknik Detaylar
+
+### 🐳 Container İçeriği
+Tek Docker container içinde çalışan servisler:
+- **PostgreSQL 15**: Veritabanı sunucusu
+- **GPT4Free Flask**: AI API servisi (port 1337)
+- **Backend Flask**: Uygulama API'si (port 5000) 
+- **React + Vite**: Frontend dev server (port 5173)
 
 ### 🛠️ API Endpoints
 
@@ -155,38 +102,72 @@ Bu komut çalıştıktan sonra otomatik olarak tarayıcınızda http://localhost
 - `POST /api/save-partial-message` - ⌨️ Typewriter mesaj kaydet
 - `DELETE /api/delete-chat/<chat_id>` - 🗑️ Sohbet sil
 
-## 🐳 Docker Compose Servisleri
+### 📊 Veritabanı Yapısı
 
-Projede bulunan `docker-compose.yml` dosyası aşağıdaki servisleri içerir:
-
-- **🗄️ PostgreSQL**: Sohbet geçmişi ve kullanıcı verilerini saklar
-- **🤖 GPT4Free**: Ücretsiz AI model erişimi sağlar
-
-## 📊 Veritabanı Yönetimi
-
-Sohbet geçmişi PostgreSQL'de saklanır. Otomatik başlık oluşturma özelliği ile sohbetler anlamlı başlıklarla organize edilir. 📁
-
-## ⚠️ Sorumluluk Reddi
-
-Bu projede kullanılan yapay zeka çıktıları GPT4Free üzerinden sağlanmaktadır. Çıktıların doğruluğu, güvenilirliği ve kullanımıyla ilgili tüm sorumluluk GPT4Free'ye aittir. Bu projede kullanılan yapay zeka yanıtları GPT4Free altyapısı aracılığıyla elde edilmektedir. Her türlü doğruluk, güvenlik ve yasal uygunluk GPT4Free'nin kendi sorumluluğu altındadır.
-
-## 🛠️ Sorun Giderme
-
-### 🛑 Docker servislerini durdurma
-```bash
-docker-compose down
+**chat_title tablosu:**
+```sql
+- chat_id (TEXT PRIMARY KEY)
+- title (TEXT)
+- created_at (TIMESTAMP)
 ```
 
-### 📝 Logları görüntüleme
+**chat_logs tablosu:**
+```sql
+- id (SERIAL PRIMARY KEY)
+- chat_id (TEXT)
+- message (TEXT)
+- answer (TEXT) 
+- gpt_name (TEXT)
+- created_at (TIMESTAMP)
+```
+
+## 🛠️ Geliştirme
+
+### 🔍 Logları görüntüleme
 ```bash
 docker-compose logs -f
 ```
 
-### 🔄 Veritabanını sıfırlama
+### 🛑 Servisleri durdurma
+```bash
+docker-compose down
+```
+
+### 🔄 Yeniden başlatma
+```bash
+docker-compose down
+docker-compose up -d
+```
+
+### 🗑️ Veritabanını sıfırlama
 ```bash
 docker-compose down -v
 docker-compose up -d
 ```
+
+## 🐛 Sorun Giderme
+
+### Container başlamıyor
+```bash
+# Detaylı logları kontrol edin
+docker-compose logs chatwithgpts
+```
+
+### Frontend'e erişemiyorum
+- http://localhost:5173 adresini kontrol edin
+- Container'ın tüm portlarının açık olduğunu doğrulayın
+
+### Veritabanı bağlantı hatası
+- `.env` dosyasındaki DB bilgilerini kontrol edin
+- PostgreSQL'in başladığını doğrulayın: `docker-compose logs chatwithgpts`
+
+### GPT yanıt vermiyor
+- GPT4Free servisinin çalıştığını kontrol edin: http://localhost:8080
+- İnternet bağlantınızı kontrol edin
+
+## ⚠️ Sorumluluk Reddi
+
+Bu projede kullanılan yapay zeka çıktıları GPT4Free üzerinden sağlanmaktadır. Çıktıların doğruluğu, güvenilirliği ve kullanımıyla ilgili tüm sorumluluk GPT4Free'ye aittir.
 
 ## 🤝 Katkıda Bulunma
 
@@ -204,4 +185,4 @@ ChatWithGPTs kendi kodları için MIT Lisansı kullanır.
 
 ---
 
-💡 **Artık kendi GPT sohbet uygulamanı kurmak için tek ihtiyacın bu proje!** Kur, çalıştır ve GPT gücünü özgürce kullan. 🚀
+💡 **Artık kendi GPT sohbet uygulamanı tek komutla kurabilirsin!** `docker-compose up -d` ile başla, GPT gücünü özgürce kullan. 🚀
