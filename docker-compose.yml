@@ -1,0 +1,78 @@
+version: '3.8'
+name: chatwithgpts
+
+services:
+  # ─── PostgreSQL Veritabanı ───
+  postgres:
+    image: postgres:15
+    container_name: postgres
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - gpt_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ─── GPT4Free AI Servisi ───
+  gpt4free:
+    image: hlohaus789/g4f:latest
+    container_name: gpt4free
+    ports:
+      - "8080:8080"
+      - "7900:7900"
+    networks:
+      - gpt_network
+    restart: unless-stopped
+
+  # ─── Flask Backend API ───
+  backend:
+    build: ./backend
+    container_name: backend
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      GPT4FREE_API_URL: http://gpt4free:8080/v1/chat/completions
+      PORT: 5000
+    ports:
+      - "5000:5000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      gpt4free:
+        condition: service_started
+    networks:
+      - gpt_network
+    restart: unless-stopped
+
+  # ─── React Frontend ───
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    networks:
+      - gpt_network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  gpt_network:
+    driver: bridge

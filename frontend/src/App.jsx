@@ -32,6 +32,7 @@ function App() {
   const [userScrolledUp, setUserScrolledUp] = useState(false); 
   const [lastScrollHeight, setLastScrollHeight] = useState(0); 
   const [scrollToBottomPressed, setScrollToBottomPressed] = useState(false); 
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false); 
 
   const isAtBottom = () => {
     if (!chatContentRef.current) return true;
@@ -830,7 +831,11 @@ const handleScroll = (e) => {
 
   return (
     <div className="app">
-      <div className="sidebar">
+      {/* Mobile Sidebar Overlay */}
+      {isSidebarOpen && (
+        <div className="sidebar-overlay" onClick={() => setIsSidebarOpen(false)}></div>
+      )}
+      <div className={`sidebar ${isSidebarOpen ? 'open' : ''}`}>
         <div className="sidebar-header"><strong>CHAT WITH GPTS</strong></div>
         <div className="chat-list">
           <div
@@ -843,6 +848,7 @@ const handleScroll = (e) => {
     setAutoScrollEnabled(true);
     setUserScrolledUp(false);
     setScrollToBottomPressed(false);
+    setIsSidebarOpen(false);
   }}
   style={{ padding:"15px" }}
 >
@@ -855,31 +861,22 @@ const handleScroll = (e) => {
   <div
     key={chat.chat_id}
     className={`chat-item ${selectedChat === chat.chat_id ? 'active' : ''}`}
-    onClick={() => handleSelectChat(chat.chat_id)}
+    onClick={() => { handleSelectChat(chat.chat_id); setIsSidebarOpen(false); }}
   >
     <div className="chat-icon">💬</div>
     <div className="chat-details">
-      <div className="chat-time-container">
-        <div className="chat-date-time-wrapper">
-          <div className="chat-date-time">
-            {new Date(chat.earliest_created_at).toLocaleString('tr-TR', {
-              day: '2-digit',
-              month: '2-digit',
-              year: 'numeric',
-              hour12: false
-            }).replace(/\./g, '/')}
-          </div>
-          <div className="chat-time">
-            {new Date(chat.earliest_created_at).toLocaleString('tr-TR', {
-              hour: '2-digit',
-              minute: '2-digit',
-              hour12: false
-            })}
-          </div>
-        </div>
-        <div className="chat-title">
-          {chat.title}
-        </div>
+      <div className="chat-title">
+        {chat.title}
+      </div>
+      <div className="chat-date-time">
+        {new Date(chat.earliest_created_at).toLocaleString('tr-TR', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        }).replace(/\./g, '/')}
       </div>
     </div>
     <button
@@ -906,7 +903,10 @@ const handleScroll = (e) => {
 
       <div className="main-chat">
         <div className="chat-header">
-          {selectedChat ? `Sohbet ID: ${selectedChat}` : 'Yeni Sohbet'}
+          <button className="mobile-menu-btn" onClick={() => setIsSidebarOpen(true)}>
+            ☰
+          </button>
+          <span>{selectedChat ? `Sohbet ID: ${selectedChat}` : 'Yeni Sohbet'}</span>
         </div>
 
         <div className="chat-content" ref={chatContentRef} onScroll={handleScroll}>

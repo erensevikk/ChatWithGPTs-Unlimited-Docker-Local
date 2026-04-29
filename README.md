@@ -32,7 +32,9 @@ ChatWithGPTs, GPT4Free servisini kullanarak tamamen ücretsiz bir ChatGPT klonu 
 
 - 🐳 Docker ve Docker Compose
 
-## 🚀 Kurulum
+## 🚀 Kurulum (Write Once, Run Anywhere)
+
+Proje tamamen **Docker Compose** ile kapsüllenmiştir. Kendi bilgisayarınıza Node.js, Python veya PostgreSQL kurmanıza gerek yoktur. Tek komutla tüm mikroservis mimarisi ayağa kalkar.
 
 ### 1️⃣ Repository'yi klonlayın
 
@@ -61,19 +63,17 @@ DB_PASSWORD=your_password_here
 ### 3️⃣ Docker ile tek komutla çalıştırın
 
 ```bash
-docker-compose up -d
+docker-compose up -d --build
 ```
 
 Bu komut şunları yapar:
-- 🔄 Gerekli Docker image'larını indirir (ilk seferde 1-2 dakika sürebilir)
-- 🗄️ PostgreSQL veritabanını başlatır
-- 📊 Veritabanı tablolarını otomatik oluşturur
-- 🤖 GPT4Free API servisini başlatır
-- 🐍 Flask backend'i başlatır
-- ⚛️ React frontend'i başlatır
-- 🌐 Supervisor ile tüm servisleri yönetir
+- 🔄 Backend ve Frontend için izole Docker imajlarını derler
+- 🗄️ **postgres**: PostgreSQL veritabanını başlatır ve kalıcı bir volume oluşturur
+- 🤖 **gpt4free**: Orijinal GPT4Free API servisini başlatır
+- 🐍 **backend**: Flask API'yi başlatıp veritabanına bağlanır
+- ⚛️ **frontend**: React arayüzünü ayağa kaldırıp backend'e bağlar
 
-**✅ Hepsi bu kadar!** Tek komutla tüm uygulama hazır.
+**✅ Hepsi bu kadar!** Tek komutla tüm uygulama izole bir network içinde çalışmaya başlar.
 
 ## 🌐 Erişim Noktaları
 
@@ -86,12 +86,12 @@ Kurulum tamamlandıktan sonra:
 
 ## 🔧 Teknik Detaylar
 
-### 🐳 Container İçeriği
-Tek Docker container içinde çalışan servisler:
-- **PostgreSQL 15**: Veritabanı sunucusu
-- **GPT4Free Flask**: AI API servisi (port 1337)
-- **Backend Flask**: Uygulama API'si (port 5000) 
-- **React + Vite**: Frontend dev server (port 5173)
+### 🐳 Mikroservis Mimarisi
+Proje, her biri kendi işinden sorumlu 4 bağımsız container'dan oluşur:
+- **`postgres`**: Resmi PostgreSQL 15 imajı. Veriler `postgres_data` volume'u ile kalıcı hale getirilir.
+- **`gpt4free`**: Resmi `hlohaus789/g4f:latest` imajı. Dış dünyadaki AI sağlayıcılarıyla iletişim kurar (Port 8080).
+- **`backend`**: Python 3.11 tabanlı, hafif Flask servisi. Kendi Dockerfile'ı ile build edilir (Port 5000). İçerisinde otomatik model retry (tekrar deneme) mekanizması barındırır.
+- **`frontend`**: Node 20 tabanlı React uygulaması. Kendi Dockerfile'ı ile build edilir (Port 5173).
 
 ### 🛠️ API Endpoints
 
@@ -121,11 +121,17 @@ Tek Docker container içinde çalışan servisler:
 - created_at (TIMESTAMP)
 ```
 
-## 🛠️ Geliştirme
+## 🛠️ Geliştirme ve Yönetim
 
 ### 🔍 Logları görüntüleme
+Tüm sistemi izlemek için:
 ```bash
 docker-compose logs -f
+```
+Sadece belirli bir servisi izlemek için:
+```bash
+docker logs backend -f
+docker logs gpt4free -f
 ```
 
 ### 🛑 Servisleri durdurma
@@ -133,13 +139,13 @@ docker-compose logs -f
 docker-compose down
 ```
 
-### 🔄 Yeniden başlatma
+### 🔄 Yeniden başlatma ve Güncelleme
 ```bash
 docker-compose down
-docker-compose up -d
+docker-compose up -d --build
 ```
 
-### 🗑️ Veritabanını sıfırlama
+### 🗑️ Veritabanını sıfırlama (Dikkat: Veriler silinir!)
 ```bash
 docker-compose down -v
 docker-compose up -d
@@ -149,21 +155,21 @@ docker-compose up -d
 
 ### Container başlamıyor
 ```bash
-# Detaylı logları kontrol edin
-docker-compose logs chatwithgpts
+docker-compose ps
 ```
+Hangi servisin çalışmadığını görüp loglarına bakabilirsiniz: `docker logs <container_adi>`
 
 ### Frontend'e erişemiyorum
-- http://localhost:5173 adresini kontrol edin
-- Container'ın tüm portlarının açık olduğunu doğrulayın
+- http://localhost:5173 adresini kontrol edin.
+- `docker logs frontend` komutu ile Vite sunucusunun hatalarını inceleyin.
 
 ### Veritabanı bağlantı hatası
-- `.env` dosyasındaki DB bilgilerini kontrol edin
-- PostgreSQL'in başladığını doğrulayın: `docker-compose logs chatwithgpts`
+- `.env` dosyasındaki DB bilgilerini kontrol edin.
+- `docker logs backend` loglarında "Connection refused" görüyorsanız veritabanı tam ayağa kalkmamış olabilir, biraz bekleyip sayfayı yenileyin.
 
-### GPT yanıt vermiyor
-- GPT4Free servisinin çalıştığını kontrol edin: http://localhost:8080
-- İnternet bağlantınızı kontrol edin
+### GPT yanıt vermiyor veya 500 hatası veriyor
+- GPT4Free ücretsiz sağlayıcılar (providers) kullanır. Zaman zaman sağlayıcılar geçici olarak hizmet dışı kalabilir. Backend, başarısız denemelerde otomatik olarak farklı bir modelle tekrar dener (Max 5 retry).
+- Manuel test etmek için: http://localhost:8080
 
 ## ⚠️ Sorumluluk Reddi
 
